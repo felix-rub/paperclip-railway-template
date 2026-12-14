@@ -167,9 +167,11 @@ execution and session resume.
 
 ### Upstream channels
 
-Production follows the public `paperclipai@latest` stable channel, not the age of
-the Railway template. The Pi integration is refreshed alongside Paperclip on boot.
-As checked on 2026-11-18, stable is `2026.1106.0`; newer public builds exist on
+Production temporarily uses Paperclip and its Pi adapter at `2026.1117.0`, the
+last release compatible with this wrapper's recovery patches. Startup refreshes
+only the versions in `package.json`; it does not upgrade them automatically.
+Newer releases require compatibility testing and updates to those patches before
+deployment. Newer public builds also exist on
 `beta`, `nightly`, and `canary`, but are prereleases. Neither the stable source nor
 public development head has a standalone OpenRouter adapter. Upgrading to a
 prerelease is a separate migration and should be tested before using production
@@ -306,11 +308,11 @@ Once Paperclip is running, this wrapper is transparent — it proxies public tra
 → Switch the agent's `gemini_local` adapter back to the **ACP engine** (`engine: "acp"`, the default). This is an upstream Paperclip limitation rather than a Railway one: the CLI engine passes the whole composed prompt as a single `--prompt <...>` command-line argument, and Linux rejects any single argument larger than 128 KiB with `E2BIG`. Long instructions plus a session handoff cross that limit. The ACP engine sends the prompt over the ACP JSON-RPC stdio channel instead, so it has no such ceiling. If you must stay on the CLI engine, shrink the agent's `instructionsFilePath` / `promptTemplate`.
 
 **Dashboard reports Minified React error #185**
-→ Restart or redeploy the service, then reload after it is healthy. The wrapper checks for and installs the newest Paperclip release on every startup, so it automatically receives upstream UI fixes.
+→ Restart or redeploy the service, then reload after it is healthy. UI fixes in newer Paperclip releases require a tested upgrade.
 
 ## Paperclip updates
 
-Paperclip is intentionally declared as `latest` in `package.json` and refreshed on every container start by `scripts/start.mjs`. Do not pin its version: new upstream releases are applied automatically on Railway restarts and redeploys.
+Paperclip and its Pi adapter are pinned together in `package.json` and refreshed at those versions on container start. Update both only after the wrapper's compatibility and recovery tests pass against the new release.
 
 Security overrides update Svix and Zod. Paperclip's published server also bundles an older Zod copy, which is replaced with the patched version during image builds and after startup updates. npm audit may still report that bundled copy from upstream package metadata.
 
@@ -318,7 +320,7 @@ This repo requires **Node.js 24.15.0 or higher** (see `package.json` and `Docker
 
 ## Keeping this fork up to date
 
-While the `paperclipai` package itself auto-updates on every restart (see above), breaking changes upstream — a new required config key, a bumped Node.js requirement, a changed CLI flag — can still break the Railway deployment until this wrapper (`Dockerfile`, `entrypoint.sh`, `scripts/start.mjs`) is adjusted for it. The same applies to fixes landing in the template this repo was forked from, [praveen-ks-2001/paperclip-railway-template](https://github.com/praveen-ks-2001/paperclip-railway-template).
+Breaking changes upstream — a new required config key, a bumped Node.js requirement, a changed CLI flag or recovery implementation — require testing and possibly changes to this wrapper before upgrading its pinned versions. The same applies to fixes landing in the template this repo was forked from, [praveen-ks-2001/paperclip-railway-template](https://github.com/praveen-ks-2001/paperclip-railway-template).
 
 The [`.github/workflows/upstream-watch.yml`](.github/workflows/upstream-watch.yml) workflow automates catching and fixing these:
 

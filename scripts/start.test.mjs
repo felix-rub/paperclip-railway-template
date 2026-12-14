@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { createServer, request } from "node:http";
 import { once } from "node:events";
 import { attachUpgradeProxy } from "./proxy-upgrade.mjs";
-import { enforceAgentRetryPolicy, enforceGeminiAcpModelCompatibility, injectOpenRouterQueueUi, watchPaperclipReadiness } from "./start.mjs";
+import { enforceAgentRetryPolicy, enforceGeminiAcpModelCompatibility, injectOpenRouterQueueUi, paperclipInstallPackages, watchPaperclipReadiness } from "./start.mjs";
 import { patchBundledZod } from "./patch-bundled-zod.mjs";
 
 const recovery = `export function classifyAdapterFailureForRecovery(latestRun) {
@@ -34,6 +34,17 @@ export function classifyContinuationFailure(latestRun) {
                             Math.pow(2, Math.max(0, consecutive - 1));
     const retryAt = readProviderQuotaRetryAt(input.latestRun, now);
 }`;
+
+test("startup refresh uses the reviewed Paperclip and adapter versions", () => {
+  const { dependencies } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const packages = paperclipInstallPackages(dependencies);
+  assert.match(dependencies.paperclipai, /^\d+\.\d+\.\d+$/);
+  assert.equal(dependencies["@paperclipai/adapter-pi-local"], dependencies.paperclipai);
+  assert.deepEqual(packages.slice(0, 2), [
+    `paperclipai@${dependencies.paperclipai}`,
+    `@paperclipai/adapter-pi-local@${dependencies.paperclipai}`,
+  ]);
+});
 
 test("injects queue UI into Paperclip HTML exactly once", () => {
   const html = injectOpenRouterQueueUi(injectOpenRouterQueueUi("<html><body><main>Paperclip</main></body></html>"));

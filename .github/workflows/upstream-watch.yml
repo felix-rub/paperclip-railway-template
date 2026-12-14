@@ -105,7 +105,7 @@ jobs:
             echo "Please review the changes above and apply whatever fixes are necessary so this repository keeps deploying cleanly on Railway:"
             echo "- Update \`Dockerfile\`, \`entrypoint.sh\`, and \`scripts/start.mjs\` for any breaking changes (e.g. new Node.js version requirements, changed CLI flags, new required config keys or environment variables)."
             echo "- Port over relevant upstream template fixes that aren't already present in this fork."
-            echo "- Keep the \`paperclipai\` dependency on \`latest\` (do not pin it)."
+            echo "- Update the pinned Paperclip and Pi adapter versions only after validating the compatibility patches and tests."
             echo "- Update \`README.md\` if setup/troubleshooting steps changed."
             echo "- Open a pull request with the fixes."
             echo "ISSUE_BODY_EOF"

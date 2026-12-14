@@ -9,12 +9,12 @@
     "test": "node --test scripts/start.test.mjs scripts/openrouter-adapter.test.mjs scripts/openrouter-recovery.test.mjs adapters/openrouter/adapter.test.mjs adapters/openrouter/free-pool.test.mjs"
   },
   "dependencies": {
-    "paperclipai": "latest",
+    "paperclipai": "2026.1117.0",
     "@anthropic-ai/claude-code": "latest",
     "@openai/codex": "latest",
     "@google/gemini-cli": "latest",
     "opencode-ai": "1.18.20",
-    "@paperclipai/adapter-pi-local": "latest",
+    "@paperclipai/adapter-pi-local": "2026.1117.0",
     "@earendil-works/pi-coding-agent": "0.78.1",
     "esbuild": "0.27.0"
   },

@@ -98,13 +98,22 @@ function allEnvVarsSet() {
   return REQUIRED_VARS.every(k => !!process.env[k]);
 }
 
-// A Docker dependency layer can be reused after Paperclip releases a new version.
-// Refresh on boot so every Railway restart runs the current `latest` release.
+// Refresh the tested Paperclip packages on boot, without silently upgrading
+// past the compatibility patches validated for this release.
+export function paperclipInstallPackages(dependencies) {
+  return [
+    `paperclipai@${dependencies.paperclipai}`,
+    `@paperclipai/adapter-pi-local@${dependencies["@paperclipai/adapter-pi-local"]}`,
+    "@earendil-works/pi-coding-agent@0.78.1",
+  ];
+}
+
 function updatePaperclip() {
-  console.log("🔄 Checking for the latest Paperclip release...");
+  console.log("🔄 Checking the tested Paperclip release...");
+  const { dependencies } = JSON.parse(readFileSync(join(APP_ROOT, "package.json"), "utf8"));
   const result = spawnSync(
     process.execPath,
-    [process.env.npm_execpath || "node_modules/npm/bin/npm-cli.js", "install", "--omit=dev", "--no-save", "--package-lock=false", "paperclipai@latest", "@paperclipai/adapter-pi-local@latest", "@earendil-works/pi-coding-agent@0.78.1"],
+    [process.env.npm_execpath || "node_modules/npm/bin/npm-cli.js", "install", "--omit=dev", "--no-save", "--package-lock=false", ...paperclipInstallPackages(dependencies)],
     { cwd: APP_ROOT, stdio: "inherit" },
   );
   if (result.error || result.status !== 0) {
@@ -112,7 +121,7 @@ function updatePaperclip() {
   }
 }
 
-// Paperclip's recovery policy is not configurable. Keep the runtime at latest,
+// Paperclip's recovery policy is not configurable. Keep the tested runtime,
 // but make every failed agent execution eligible for another recovery attempt
 // on the next 60-second scheduler tick.
 export function enforceAgentRetryPolicy(path = PAPERCLIP_RECOVERY_SERVICE_PATH) {
