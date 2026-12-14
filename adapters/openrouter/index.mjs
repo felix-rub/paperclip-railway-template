@@ -1,5 +1,5 @@
 import * as piRuntime from "@paperclipai/adapter-pi-local/server";
-import { createHash, randomUUID } from "node:crypto";
+import { pbkdf2Sync, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -149,7 +149,7 @@ export function createServerAdapter({ runtime = piRuntime, fetchImpl = fetch, mi
   const keyVerifyCache = new Map();
 
   async function verifyApiKey(apiKey) {
-    const keyDigest = createHash("sha256").update(apiKey).digest("hex");
+    const keyDigest = pbkdf2Sync(apiKey, "paperclip-openrouter-key-verify-cache", 210000, 32, "sha256").toString("hex");
     const now = Date.now();
     const cached = keyVerifyCache.get(keyDigest);
     if (cached && cached.expiresAt > now) {
